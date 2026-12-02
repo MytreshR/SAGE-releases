@@ -1,0 +1,627 @@
+/**
+ * Christmas on the SAGE site - 1 December to 1 January, every year.
+ *
+ * Nothing in this file applies until xmas.js puts `is-xmas` on <html>, and it
+ * only does that inside the season (or with ?season=christmas, to preview it
+ * in July). So the theme takes itself down on 2 January and comes back the
+ * next December without anyone touching a page - the same rule the
+ * Thanksgiving leaf follows.
+ *
+ * Everything here is decoration. The script draws it and marks it
+ * aria-hidden, so a screen reader or a no-JS visitor gets the ordinary page,
+ * and every animation stops for anyone who has asked for less motion.
+ */
+
+html.is-xmas {
+  --xm-red: #dc2626;
+  --xm-red-deep: #991b1b;
+  --xm-green: #15803d;
+  --xm-green-deep: #14532d;
+  --xm-gold: #d97706;
+  --xm-gold-bright: #fbbf24;
+  --xm-snow: #e0f2fe;
+}
+
+/* ---------- the mark: a festive wave, and a hat ---------- */
+
+/* The same travelling wave, in red, green and gold instead of sky. Bars are
+   direct children of the mark's SVG on every page, so nth-child is stable. */
+html.is-xmas .sage-mark {
+  position: relative;
+}
+html.is-xmas .sage-mark svg .sage-bar:nth-child(1),
+html.is-xmas .sage-mark svg .sage-bar:nth-child(5) {
+  fill: var(--xm-red);
+}
+html.is-xmas .sage-mark svg .sage-bar:nth-child(2),
+html.is-xmas .sage-mark svg .sage-bar:nth-child(4) {
+  fill: var(--xm-green);
+}
+html.is-xmas .sage-mark svg .sage-bar:nth-child(3) {
+  fill: var(--xm-gold);
+}
+html.is-xmas .sage-word i:nth-child(odd) {
+  color: var(--xm-red);
+}
+html.is-xmas .sage-word i:nth-child(even) {
+  color: var(--xm-green);
+}
+
+/* The Resume Tailor (/resume-tailor) loads this same file. Its mark is lines
+   of a page and a spark rather than bars, and its wordmark is one span. */
+html.is-xmas .sage-mark svg .sage-line:nth-child(odd) {
+  fill: var(--xm-red);
+}
+html.is-xmas .sage-mark svg .sage-line:nth-child(even) {
+  fill: var(--xm-green);
+}
+html.is-xmas .sage-mark .sage-spark {
+  fill: var(--xm-gold-bright);
+}
+html.is-xmas span.sage-word:not(:has(i)) {
+  background: linear-gradient(90deg, var(--xm-red), var(--xm-gold) 50%, var(--xm-green));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Sits on the tallest bar and tips over to the right, the way a hat on a
+   head that is moving would. Swings a little with the wave. */
+.xm-hat {
+  position: absolute;
+  left: 1px;
+  top: -10px;
+  width: 17px;
+  height: 14px;
+  pointer-events: none;
+  transform-origin: 40% 100%;
+  animation: xm-hat 2.6s ease-in-out infinite;
+}
+@keyframes xm-hat {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+}
+/* The Thanksgiving leaf and the hat never share a mark. */
+html.is-xmas .season-leaf {
+  display: none !important;
+}
+
+/* ---------- lights along the bottom of the header ---------- */
+
+.xm-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 24px;
+  pointer-events: none;
+  z-index: 1;
+}
+.xm-lights svg {
+  display: block;
+  width: 100%;
+  height: 24px;
+  overflow: visible;
+}
+.xm-wire {
+  fill: none;
+  stroke: #1f3b2c;
+  stroke-width: 1.1;
+  opacity: 0.6;
+}
+.xm-bulb {
+  animation: xm-twinkle 2.2s ease-in-out infinite;
+}
+.xm-glow {
+  animation: xm-glow 2.2s ease-in-out infinite;
+}
+@keyframes xm-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+@keyframes xm-glow {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.05;
+  }
+}
+
+/* ---------- snow, the sleigh, the sparkles ---------- */
+
+/* Over the page, under the header and every dialog. */
+.xm-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.xm-sleigh {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 45;
+  width: 230px;
+  height: 74px;
+  pointer-events: none;
+  transform: translate(-300px, 120px);
+  will-change: transform;
+}
+.xm-sleigh.go {
+  animation: xm-fly var(--fly, 13s) linear forwards;
+}
+@keyframes xm-fly {
+  from {
+    transform: translate(-300px, var(--y0, 120px));
+  }
+  to {
+    transform: translate(calc(100vw + 60px), var(--y1, 90px));
+  }
+}
+.xm-sleigh-bob {
+  animation: xm-bob 1.5s ease-in-out infinite;
+}
+@keyframes xm-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+.xm-trail {
+  animation: xm-glow 0.9s ease-in-out infinite;
+}
+.xm-nose {
+  animation: xm-glow 0.7s ease-in-out infinite;
+}
+
+.xm-toast {
+  position: fixed;
+  left: 50%;
+  top: 84px;
+  z-index: 160;
+  transform: translateX(-50%);
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--xm-green-deep);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 12px 34px -12px rgba(20, 83, 45, 0.7);
+  animation: xm-toast 3.2s ease forwards;
+  pointer-events: none;
+}
+@keyframes xm-toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+}
+
+/* ---------- the home page ---------- */
+
+/* A greeting above the version pill, edged like a candy cane. */
+.xm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.9rem;
+  padding: 0.38rem 0.95rem 0.38rem 0.7rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--xm-red-deep);
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    repeating-linear-gradient(45deg, var(--xm-red) 0 7px, #ffffff 7px 14px) border-box;
+  background-size:
+    auto,
+    40px 40px;
+  animation: xm-cane-edge 1.6s linear infinite;
+  box-shadow: 0 6px 18px -8px rgba(220, 38, 38, 0.5);
+}
+@keyframes xm-cane-edge {
+  to {
+    background-position:
+      0 0,
+      40px 0;
+  }
+}
+.xm-chip svg {
+  flex: none;
+}
+/* The hero chip and the pill sit on one line when there is room. */
+html.is-xmas .hero .xm-chip + .pill {
+  margin-left: 0.4rem;
+}
+html.is-xmas .pill .dot {
+  background: var(--xm-red);
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.16);
+}
+
+/* The headline's second line, lit like tinsel. */
+html.is-xmas .h1-accent {
+  background: linear-gradient(
+    90deg,
+    var(--xm-red),
+    var(--xm-gold) 22%,
+    var(--xm-green) 45%,
+    var(--xm-red) 66%,
+    var(--xm-gold) 85%,
+    var(--xm-red)
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: xm-shimmer 9s linear infinite;
+}
+@keyframes xm-shimmer {
+  to {
+    background-position: 260% 0;
+  }
+}
+
+/* Candy-cane buttons: red at rest, stripes that roll on hover. */
+html.is-xmas .btn-primary {
+  background: linear-gradient(180deg, #e11d48, #b91c1c);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 10px 26px -10px rgba(185, 28, 28, 0.75);
+}
+html.is-xmas .btn-primary:hover {
+  background-color: #b91c1c;
+  background-image: linear-gradient(
+    45deg,
+    #dc2626 25%,
+    #b91c1c 25%,
+    #b91c1c 50%,
+    #dc2626 50%,
+    #dc2626 75%,
+    #b91c1c 75%
+  );
+  background-size: 28px 28px;
+  animation: xm-cane 0.7s linear infinite;
+}
+@keyframes xm-cane {
+  to {
+    background-position: 28px 0;
+  }
+}
+
+/* A snowflake in front of every section label. */
+html.is-xmas .eyebrow::before {
+  content: '❄';
+  margin-right: 0.45em;
+  color: #38bdf8;
+  letter-spacing: 0;
+}
+
+/* The hero screenshot gets a garland of its own. */
+html.is-xmas .hero-shot {
+  position: relative;
+}
+.xm-garland {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: -10px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Pricing: every pack wrapped like a present - a ribbon along the top edge,
+   a bow over it. The featured pack gets gold. */
+html.is-xmas .tier {
+  position: relative;
+}
+.xm-ribbon-edge {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -1px;
+  height: 7px;
+  border-radius: 16px 16px 0 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--xm-red) 0 9px,
+    var(--xm-red-deep) 9px 18px
+  );
+  pointer-events: none;
+}
+.xm-bow {
+  position: absolute;
+  left: 50%;
+  top: -17px;
+  width: 46px;
+  height: 30px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+html.is-xmas .tier:hover .xm-bow {
+  transform: translateX(-50%) rotate(-8deg) scale(1.12);
+}
+html.is-xmas .tier.featured .xm-ribbon-edge {
+  background: repeating-linear-gradient(-45deg, #f59e0b 0 9px, #b45309 9px 18px);
+}
+
+/* The banner above the packs, where Thanksgiving's sat. */
+.xm-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  max-width: 980px;
+  margin: 0 auto 1.6rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 14px;
+  color: #fff;
+  background:
+    radial-gradient(circle at 12% 30%, rgba(255, 255, 255, 0.16) 0 2px, transparent 3px) 0 0 / 34px 34px,
+    radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.12) 0 1.5px, transparent 2.5px) 0 0 / 26px 26px,
+    linear-gradient(120deg, var(--xm-green-deep), #166534 45%, var(--xm-red-deep));
+  box-shadow: 0 16px 40px -20px rgba(20, 83, 45, 0.8);
+  animation: xm-banner-snow 12s linear infinite;
+}
+@keyframes xm-banner-snow {
+  to {
+    background-position:
+      0 34px,
+      0 26px,
+      0 0;
+  }
+}
+.xm-banner b {
+  color: var(--xm-gold-bright);
+}
+.xm-banner svg {
+  flex: none;
+}
+
+/* ---------- the footer: a snowy night ---------- */
+
+.xm-village {
+  position: relative;
+  height: 170px;
+  margin: -2.6rem 0 2.2rem;
+  overflow: hidden;
+}
+.xm-village svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.xm-village-text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 22px;
+  text-align: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(1rem, 2.4vw, 1.35rem);
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+.xm-village-text span {
+  display: block;
+  margin-top: 0.2rem;
+  font-weight: 500;
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+.xm-star {
+  animation: xm-glow 3s ease-in-out infinite;
+}
+.xm-window {
+  animation: xm-window 5s ease-in-out infinite;
+}
+@keyframes xm-window {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+/* ---------- the greeting ---------- */
+
+.xm-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(11, 37, 69, 0.55);
+  backdrop-filter: blur(4px);
+  animation: xm-fade 0.3s ease;
+}
+.xm-pop[hidden] {
+  display: none;
+}
+@keyframes xm-fade {
+  from {
+    opacity: 0;
+  }
+}
+.xm-dialog {
+  position: relative;
+  width: min(440px, 100%);
+  padding: 1.6rem 1.6rem 1.4rem;
+  border-radius: 22px;
+  text-align: center;
+  color: var(--text, #0b2545);
+  background:
+    radial-gradient(circle at 50% -20%, #fff7ed, transparent 60%),
+    linear-gradient(180deg, #ffffff, #f0fdf4);
+  box-shadow: 0 30px 80px -24px rgba(11, 37, 69, 0.6);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  animation: xm-pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  outline: none;
+}
+.xm-dialog::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: 24px;
+  background: repeating-linear-gradient(45deg, var(--xm-red) 0 10px, #fff 10px 20px);
+  background-size: 56px 56px;
+  animation: xm-cane-border 2s linear infinite;
+}
+@keyframes xm-cane-border {
+  to {
+    background-position: 56px 0;
+  }
+}
+@keyframes xm-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(12px);
+  }
+}
+.xm-globe {
+  width: 132px;
+  height: 142px;
+  margin: -4.4rem auto 0.4rem;
+  filter: drop-shadow(0 14px 18px rgba(11, 37, 69, 0.28));
+}
+.xm-globe-snow circle {
+  animation: xm-globe-fall linear infinite;
+}
+@keyframes xm-globe-fall {
+  from {
+    transform: translateY(-60px);
+  }
+  to {
+    transform: translateY(70px);
+  }
+}
+.xm-pop .xm-eyebrow {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--xm-red);
+}
+.xm-pop h2 {
+  margin: 0.35rem 0 0.55rem;
+  font-size: 1.6rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.xm-pop h2 span {
+  color: var(--xm-green);
+}
+.xm-pop p {
+  margin: 0 auto;
+  max-width: 34ch;
+  color: var(--muted, #46607f);
+  line-height: 1.55;
+}
+.xm-count {
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+  margin: 1.1rem 0 0.3rem;
+}
+.xm-count div {
+  min-width: 62px;
+  padding: 0.45rem 0.4rem 0.35rem;
+  border-radius: 12px;
+  background: var(--xm-green-deep);
+  color: #fff;
+}
+.xm-count b {
+  display: block;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.xm-count span {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.xm-count-label {
+  font-size: 0.8rem;
+  color: var(--dim, #7b93ae);
+}
+.xm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+  flex-wrap: wrap;
+}
+.xm-close {
+  position: absolute;
+  right: 0.7rem;
+  top: 0.7rem;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(11, 37, 69, 0.06);
+  color: var(--muted, #46607f);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.xm-close:hover {
+  background: rgba(11, 37, 69, 0.12);
+}
+
+/* ---------- less motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-hat,
+  .xm-bulb,
+  .xm-glow,
+  .xm-chip,
+  html.is-xmas .h1-accent,
+  html.is-xmas .btn-primary:hover,
+  .xm-banner,
+  .xm-star,
+  .xm-window,
+  .xm-dialog,
+  .xm-dialog::before,
+  .xm-globe-snow circle,
+  .xm-trail,
+  .xm-nose,
+  .xm-toast {
+    animation: none;
+  }
+}
