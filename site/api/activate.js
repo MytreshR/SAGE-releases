@@ -1,8 +1,9 @@
-import { createPrivateKey, sign } from 'crypto'
+import { createHash, createPrivateKey, sign } from 'crypto'
+import { allow } from './_lib/quota.js'
 import { create, get } from './_lib/store.js'
 import { isValidDeviceId, json, readJson } from './_lib/trial.js'
 import { readKey } from './_lib/keys.js'
-import { grant, hoursForSerial, msForSerial, remainingMs } from './_lib/licence.js'
+import { getLicence, grant, hoursForSerial, msForSerial, remainingMs } from './_lib/licence.js'
 import { isRevoked } from './_lib/revoke.js'
 
 /**
@@ -31,12 +32,33 @@ import { isRevoked } from './_lib/revoke.js'
 
 const keyFor = (serial) => `sage:key:${serial}`
 
+/** Key attempts allowed per minute - see the check at the top of the handler */
+const ATTEMPTS_PER_MINUTE_PER_ADDRESS = 12
+const ATTEMPTS_PER_MINUTE_PER_DEVICE = 6
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'method-not-allowed' })
 
   const { key, deviceId } = await readJson(req)
 
   if (!isValidDeviceId(deviceId)) return json(res, 400, { error: 'bad-device-id' })
+
+  // How often anyone may try a key. Each key carries a 40-bit check, compared
+  // in constant time, so guessing one is already about a trillion tries - this
+  // makes it a trillion minutes. A device id is whatever the caller sends, so
+  // the address it comes from is the limit that holds; the device limit is for
+  // the ordinary case of someone retyping a key. Generous for a person, who
+  // tries once or twice.
+  const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '')
+    .split(',')[0]
+    .trim()
+  const who = createHash('sha256').update(ip || 'unknown').digest('hex').slice(0, 24)
+  if (
+    !(await allow(who, 'activate-ip', ATTEMPTS_PER_MINUTE_PER_ADDRESS)) ||
+    !(await allow(deviceId, 'activate', ATTEMPTS_PER_MINUTE_PER_DEVICE))
+  ) {
+    return json(res, 429, { error: 'too-many-attempts' })
+  }
   // Names the missing variable rather than saying "misconfigured" and leaving
   // whoever set it up to guess between two. Names are not secrets; a wrong
   // guess here costs a redeploy each time.
@@ -117,6 +139,11 @@ export default async function handler(req, res) {
   // machine re-redeem its own key as often as it likes, because that is a
   // reinstall rather than a second sale, and without the serial list on the
   // record every reinstall would mint another five hours for free.
+  // Read first, so the answer can say whether this added anything: someone
+  // re-entering a key this machine already redeemed must not be told they
+  // just got five more hours.
+  const prior = await getLicence(deviceId)
+  const alreadyCounted = Boolean(prior?.serials?.includes(serial))
   const balance = await grant(deviceId, serial)
 
   return json(res, 200, {
@@ -124,7 +151,8 @@ export default async function handler(req, res) {
     serial,
     remainingMs: remainingMs(balance),
     grantedMs: msForSerial(serial),
-    hours: hoursForSerial(serial)
+    hours: hoursForSerial(serial),
+    alreadyCounted
   })
 }
 
