@@ -244,7 +244,18 @@ async function stats(req, res) {
   const paid = saleRecords.filter((o) => o.livemode)
   const revenue = paid.reduce((sum, o) => sum + (o.amount || 0), 0)
 
+  // Keys redeemed, by serial - so the operator can tell which keys of a
+  // pre-printed batch are still unused before handing one out. Serial and
+  // date only: never the key, never the device it went to.
+  const redeemed = await scan('sage:key:*', 20_000)
+  const activations = (await getMany(redeemed.keys))
+    .filter(Boolean)
+    .map((r) => ({ serial: Number(r.serial), activatedAt: r.activatedAt || null }))
+    .filter((r) => Number.isFinite(r.serial))
+    .sort((a, b) => a.serial - b.serial)
+
   return json(res, 200, {
+    activations,
     generatedAt: new Date().toISOString(),
     installs: {
       // Devices that ran SAGE far enough to claim a trial.
