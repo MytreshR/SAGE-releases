@@ -2307,7 +2307,7 @@
     <main id="top">
       <!-- hero -->
       <div class="wrap hero">
-        <div class="pill"><span class="dot"></span> Windows 1.7.0 · macOS 1.3.1</div>
+        <div class="pill"><span class="dot"></span> Windows 1.7.0 · macOS 1.7.0</div>
         <h1>
           Answers on screen<br />
           <span class="h1-accent">while they're still asking.</span>
@@ -2340,12 +2340,13 @@
              them, because most people arriving here do not have a key and the
              trial is the better first step for them. The ones who do have one
              know it, and will see this. -->
-        <!-- Windows only for now: the Mac build comes from the release
-             workflow, and until that produces one there is no file for a
-             macOS link to point at. A dead button is worse than no button. -->
+        <!-- Both platforms: the Mac build comes from the release workflow's
+             macOS job, attached to the same release as the Windows one. -->
         <p class="edition" id="byok-cta">
           <span>Have your own OpenAI key?</span>
           <a href="/download/byok/win" id="dl-byok-win">SAGE BYOK for Windows</a>
+          <span class="edition-sep" aria-hidden="true">·</span>
+          <a href="/download/byok/mac" id="dl-byok-mac" aria-label="SAGE BYOK for macOS">macOS</a>
           <a class="edition-more" href="#byok">What’s the difference?</a>
         </p>
         <p class="cta-alt"><a href="#how">See how it works</a></p>
@@ -3060,7 +3061,7 @@
               Everything else is the same app &mdash; the same answers, the same screen-sharing
               behaviour, the same updates. They are separate installers and can be installed side
               by side, but a key from one is no use in the other: hours do not apply to BYOK, and
-              an API key cannot be entered into SAGE. BYOK is Windows-only for now; macOS follows.
+              an API key cannot be entered into SAGE. BYOK runs on Windows and macOS.
             </p>
           </details>
 
@@ -3227,9 +3228,13 @@
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               BYOK for Windows
             </a>
+            <a class="btn btn-ghost" href="/download/byok/mac">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              BYOK for macOS
+            </a>
             <span class="byok-note">
-              Windows for now; macOS to follow. A separate installer &mdash; both can live on one
-              computer.
+              A separate installer &mdash; both can live on one computer. On macOS, right-click the
+              app and choose <b>Open</b> the first time.
             </span>
           </div>
         </div>
@@ -3500,10 +3505,10 @@
               '<a class="primary" href="/download/win">Windows</a>' +
               '<a class="primary" href="/download/mac">macOS</a>' +
               '</div>' +
-              '<p><b>SAGE BYOK</b> runs on your own OpenAI API key, with nothing to buy from us. ' +
-              'Windows for now; macOS to follow.</p>' +
+              '<p><b>SAGE BYOK</b> runs on your own OpenAI API key, with nothing to buy from us.</p>' +
               '<div class="row">' +
               '<a class="primary" href="/download/byok/win">BYOK for Windows</a>' +
+              '<a class="primary" href="/download/byok/mac">BYOK for macOS</a>' +
               '</div>'
           },
           contact: {
