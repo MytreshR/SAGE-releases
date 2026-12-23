@@ -1,0 +1,63 @@
+# Joins release files that were uploaded in pieces, and attaches them whole.
+#
+# Why this exists: a network that corrupts long uploads cannot put a 200 MB
+# installer on a release at all - every attempt fails partway with "bad record
+# MAC" - but it can upload 25 MB pieces, and any piece that fails can be sent
+# again on its own. The pieces go onto a draft release; this job, which runs on
+# GitHub's side of that network, joins them, checks every joined file against
+# the checksums made before splitting, attaches the whole files to the real
+# release, and deletes the draft.
+#
+# It needs no token of its own: the repository's built-in one may write to this
+# repository's releases, which is all it touches.
+#
+#   split -b 25M -d -a 3 <file> <file>.part      (for each large file)
+#   sha256sum <files> > SHA256SUMS
+#   gh release create <relay-tag> --draft <pieces> SHA256SUMS
+#   gh workflow run relay-release-files.yml -f relay_tag=<relay-tag> -f release_tag=v1.2.3
+name: Relay release files
+
+on:
+  workflow_dispatch:
+    inputs:
+      relay_tag:
+        description: Tag of the draft release holding the pieces
+        required: true
+      release_tag:
+        description: Tag of the release the joined files go on (e.g. v1.7.1)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RELAY: ${{ inputs.relay_tag }}
+      TARGET: ${{ inputs.release_tag }}
+    steps:
+      - name: Join, check and attach
+        run: |
+          set -euo pipefail
+          mkdir parts joined
+          gh release download "$RELAY" --repo "$REPO" --dir parts
+          cd parts
+          ls -la
+          for first in *.part000; do
+            name="${first%.part000}"
+            cat "$name".part[0-9][0-9][0-9] > "../joined/$name"
+          done
+          cd ../joined
+          # Every joined file must match the checksum taken before it was split
+          sha256sum -c ../parts/SHA256SUMS
+          [ "$(ls | wc -l)" -eq "$(wc -l < ../parts/SHA256SUMS)" ] || { echo "::error::file count differs from SHA256SUMS"; exit 1; }
+          for f in *; do
+            gh release upload "$TARGET" "$f" --repo "$REPO" --clobber
+            echo "attached $f"
+          done
+      - name: Delete the draft that held the pieces
+        if: success()
+        run: gh release delete "$RELAY" --repo "$REPO" --yes
