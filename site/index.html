@@ -2307,7 +2307,7 @@
     <main id="top">
       <!-- hero -->
       <div class="wrap hero">
-        <div class="pill"><span class="dot"></span> Windows 1.7.0 · macOS 1.7.0</div>
+        <div class="pill"><span class="dot"></span> Windows 1.7.1 · macOS 1.7.0</div>
         <h1>
           Answers on screen<br />
           <span class="h1-accent">while they're still asking.</span>
@@ -2999,6 +2999,10 @@
                 the room, also allow <b>Screen Recording</b> in System Settings &rarr; Privacy
                 &amp; Security, then restart it.
               </li>
+              <li>
+                To update, download the new version from this page and drag it into Applications
+                over the old one. Your settings and hours carry over.
+              </li>
             </ol>
           </div>
         </div>
@@ -3090,11 +3094,30 @@
           <details>
             <summary>Where does my data go?</summary>
             <p>
-              Audio is streamed to OpenAI for transcription and never stored by SAGE. There is no
-              API key of yours involved &mdash; transcription and answers run on our account, so
-              there is nothing of that kind to keep. Session logs stay in a local folder. No
-              account, no server, no analytics &mdash; there is nowhere for it to be sent, because
-              there is no backend.
+              Audio is streamed to OpenAI for transcription and never stored by SAGE. Answers are
+              written by OpenAI too, through our server, which keeps a count of the time and tokens
+              used and nothing of what was said. (SAGE BYOK skips our server: it goes straight to
+              OpenAI on your own key.) Your interview transcript and answer history stay on your
+              computer and are never uploaded. If you make an account, we keep your email address
+              and your hours. No analytics and no advertising identifiers. The full detail is on
+              the <a href="/privacy.html">privacy page</a>.
+            </p>
+          </details>
+
+          <details>
+            <summary>Can I read back how I answered?</summary>
+            <p>
+              Yes. After every session SAGE saves the interview to <b>SAGE Interviews</b> on your
+              Desktop: what the interviewer said and what you said back, in order, whether or not
+              you asked SAGE for help. It records your own microphone for this, and SAGE never
+              answers anything it hears from it.
+            </p>
+            <p>
+              On Windows, listen to <b>System</b> audio and wear headphones, and every line is
+              marked Interviewer or You. In Microphone mode, and on a Mac, one microphone hears
+              you both, so the lines are timed but not labelled. Would you rather keep SAGE's
+              suggested answers in the file? Choose that under Settings &rarr; Interview
+              transcript.
             </p>
           </details>
 
@@ -3497,9 +3520,11 @@
             title: 'Releases',
             html:
               '<p>SAGE runs on <b>Windows 10 and 11</b> and on <b>macOS</b> (one universal ' +
-              'build for Apple Silicon and Intel). It updates itself: it looks for a new ' +
-              'version at start-up, downloads it in the background, and installs it the next ' +
-              'time you close the app, never during a session.</p>' +
+              'build for Apple Silicon and Intel). On Windows it updates itself: it looks for a ' +
+              'new version at start-up, downloads it in the background, and installs it the next ' +
+              'time you close the app, never during a session. On macOS, download each new ' +
+              'version from here: the Mac build is not code-signed yet, and macOS only lets ' +
+              'signed apps update themselves.</p>' +
               '<p><b>SAGE</b> runs on our account with hours you buy:</p>' +
               '<div class="row">' +
               '<a class="primary" href="/download/win">Windows</a>' +
